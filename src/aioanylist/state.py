@@ -520,7 +520,9 @@ class AnyListState:
         out = PB.PBLogicalTimestampList()
         for value in self.shopping_lists.values():
             ts = out.timestamps.add()
-            ts.identifier = value.identifier
+            # The web client's key; with the bare list id the server resends the whole list.
+            ts.identifier = f"ALShoppingListLogicalTimestampID-{value.identifier}"
+            ts.description = value.identifier
             ts.logicalTimestamp = value.logicalClockTime
         return out
 
@@ -548,9 +550,7 @@ class AnyListState:
             timestamp = out.shoppingListTimestamps.timestamps.add()
             timestamp.identifier = shopping_list.identifier
             timestamp.timestamp = shopping_list.timestamp
-            logical = out.shoppingListLogicalTimestamps.timestamps.add()
-            logical.identifier = shopping_list.identifier
-            logical.logicalTimestamp = shopping_list.logicalClockTime
+        out.shoppingListLogicalTimestamps.CopyFrom(self.shopping_list_logical_timestamps())
         if self.root_folder_id:
             out.listFolderTimestamps.rootFolderId = self.root_folder_id
         for folder in self.list_folders.values():
