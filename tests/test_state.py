@@ -44,6 +44,10 @@ def test_user_data_timestamps_include_incremental_domains() -> None:
     ts = state.user_data_timestamps()
     assert ts.shoppingListTimestamps.timestamps[0].identifier == "l"
     assert ts.shoppingListLogicalTimestamps.timestamps[0].logicalTimestamp == 3
+    # The web client's key; with the bare list id the server resends the whole list.
+    for logical in (ts.shoppingListLogicalTimestamps, state.shopping_list_logical_timestamps()):
+        assert logical.timestamps[0].identifier == "ALShoppingListLogicalTimestampID-l"
+        assert logical.timestamps[0].description == "l"
     assert ts.userRecipeDataTimestamp.timestamp == 4
     assert ts.mealPlanningCalendarTimestamp.logicalTimestamp == 5
     assert ts.orderedStarterListIdsTimestamp.timestamp == 6
